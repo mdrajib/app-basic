@@ -1,0 +1,193 @@
+<aside class="w-[16rem] bg-white shadow-md h-screen sticky top-0 overflow-y-auto">
+  <nav class="mt-6">
+    <ul>
+      <% if (allMenus && allMenus.length > 0) { %>
+        <% 
+          // Group menus by parentId
+          const menuMap = {};
+          allMenus.forEach(menu => {
+            const parentId = menu.parentId || 0;
+            if (!menuMap[parentId]) {
+              menuMap[parentId] = [];
+            }
+            menuMap[parentId].push(menu);
+          });
+
+          // Recursive function to render menu items
+          function renderMenuItems(parentId) {
+            if (!menuMap[parentId]) return;
+            %>
+            <ul class="pl-4">
+              <% menuMap[parentId].forEach(menu => { 
+                const permissions = currentPermissions[menu.id] || {};
+                if (!permissions.canView) return; // Skip if no view permission
+              %>
+                <li class="mb-1">
+                  <% if (menuMap[menu.id]) { %>
+                    <details class="group" data-menu-id="<%= menu.id %>">
+                      <summary class="cursor-pointer flex items-center justify-between px-4 py-2 hover:bg-gray-100 rounded">
+                        <div class="flex items-center space-x-2">
+                          <% if (menu.icon) { %>
+                            <i class="<%= menu.icon %>"></i>
+                          <% } %>
+                          <span><%= menu.displayName || menu.name %></span>
+                        </div>
+                        <i class="fas fa-chevron-down group-open:rotate-180 transition-transform"></i>
+                      </summary>
+                      <% renderMenuItems(menu.id); %>
+                    </details>
+                  <% } else { %>
+                    <a href="<%= menu.url || '#' %>" class="block px-4 py-2 hover:bg-gray-100 rounded flex items-center space-x-2" data-menu-id="<%= menu.id %>">
+                      <% if (menu.icon) { %>
+                        <i class="<%= menu.icon %>"></i>
+                      <% } %>
+                      <span><%= menu.displayName || menu.name %></span>
+                    </a>
+                  <% } %>
+                </li>
+              <% }); %>
+            </ul>
+            <%
+          }
+        %>
+        <% renderMenuItems(0); %>
+      <% } else { %>
+        <li class="px-4 py-2 text-gray-500">No menus available</li>
+      <% } %>
+    </ul>
+  </nav>
+  <style>
+    .bg-sky-100 {
+      background-color: #e0f2fe; /* Tailwind very light sky blue */
+    }
+    summary.bg-sky-100 {
+      background-color: #e0f2fe !important;
+      color: #0369a1; /* Tailwind sky-700 for contrast */
+    }
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const detailsElements = document.querySelectorAll('aside details');
+      const summaryElements = document.querySelectorAll('aside details > summary');
+      const links = document.querySelectorAll('aside a');
+
+      // Function to save open menu id to localStorage
+      function saveOpenMenuId(menuId) {
+        if (menuId) {
+          localStorage.setItem('openMenuId', menuId);
+        } else {
+          localStorage.removeItem('openMenuId');
+        }
+      }
+
+      // Function to get saved open menu id from localStorage
+      function getSavedOpenMenuId() {
+        return localStorage.getItem('openMenuId');
+      }
+
+      // Close other details when one is toggled open and save open menu id
+      detailsElements.forEach((detail) => {
+        detail.addEventListener('toggle', () => {
+          if (detail.open) {
+            detailsElements.forEach((otherDetail) => {
+              if (otherDetail !== detail) {
+                otherDetail.open = false;
+              }
+            });
+            const menuId = detail.getAttribute('data-menu-id');
+            saveOpenMenuId(menuId);
+          } else {
+            // If no details are open, remove saved menu id
+            const anyOpen = Array.from(detailsElements).some(d => d.open);
+            if (!anyOpen) {
+              saveOpenMenuId(null);
+            }
+          }
+        });
+      });
+
+      // Toggle details on summary click and close others, save open menu id
+      summaryElements.forEach(summary => {
+        summary.addEventListener('click', (e) => {
+          e.preventDefault();
+          const parentDetails = summary.parentElement;
+          const isOpen = parentDetails.open;
+          detailsElements.forEach(d => d.open = false);
+          parentDetails.open = !isOpen;
+          if (parentDetails.open) {
+            const menuId = parentDetails.getAttribute('data-menu-id');
+            saveOpenMenuId(menuId);
+          } else {
+            saveOpenMenuId(null);
+          }
+        });
+      });
+
+      // When a link inside submenu is clicked, close other submenus except the parent and save open menu id
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          const parentDetails = link.closest('details');
+          detailsElements.forEach(detail => {
+            if (detail !== parentDetails) {
+              detail.open = false;
+            }
+          });
+          if (parentDetails) {
+            parentDetails.open = true;
+            const menuId = parentDetails.getAttribute('data-menu-id');
+            saveOpenMenuId(menuId);
+          } else {
+            saveOpenMenuId(null);
+          }
+        });
+      });
+
+      // On page load, open the saved submenu if any
+      const savedMenuId = getSavedOpenMenuId();
+      if (savedMenuId) {
+        detailsElements.forEach(detail => {
+          if (detail.getAttribute('data-menu-id') === savedMenuId) {
+            detail.open = true;
+          }
+        });
+      }
+      
+      // Add active class for clicked menu item without persisting
+      const ACTIVE_CLASS = 'bg-sky-100'; // Tailwind very light sky blue background
+
+      function setActiveMenu(menuId) {
+        links.forEach(link => {
+          if (link.getAttribute('data-menu-id') === menuId) {
+            link.classList.add(ACTIVE_CLASS);
+            // Also add active class to parent details summary
+            const parentDetails = link.closest('details');
+            if (parentDetails) {
+              const summary = parentDetails.querySelector('summary');
+              if (summary) {
+                summary.classList.add(ACTIVE_CLASS);
+              }
+            }
+          } else {
+            link.classList.remove(ACTIVE_CLASS);
+            // Remove active class from parent details summary
+            const parentDetails = link.closest('details');
+            if (parentDetails) {
+              const summary = parentDetails.querySelector('summary');
+              if (summary) {
+                summary.classList.remove(ACTIVE_CLASS);
+              }
+            }
+          }
+        });
+      }
+
+      // On link click, set active menu (no persistence)
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          const menuId = link.getAttribute('data-menu-id');
+          setActiveMenu(menuId);
+        });
+      });
+    });
+  </script>
+</aside>

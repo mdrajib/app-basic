@@ -1,0 +1,155 @@
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-600 to-blue-600 px-8 py-6">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-building text-white text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-white">Register Your Gym</h2>
+                <p class="text-green-100 mt-2">Create an account for your fitness organization</p>
+            </div>
+        </div>
+
+        <div class="p-8">
+            <!-- Error Message -->
+            <% if (error) { %>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                    <div class="flex">
+                        <i class="fas fa-exclamation-circle text-red-400"></i>
+                        <p class="ml-3 text-sm text-red-700"><%= error %></p>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- Registration Form -->
+            <form method="POST" action="/register" class="space-y-6">
+                <!-- Organization Information -->
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                        <i class="fas fa-building text-blue-600 mr-3"></i>
+                        Organization Information
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="orgName" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-dumbbell text-gray-400 mr-1"></i>
+                                Organization Name *
+                            </label>
+                            <input 
+                                type="text" 
+                                id="orgName" 
+                                name="orgName" 
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                                placeholder="Your Gym Name"
+                            >
+                        </div>
+                        <div>
+                            <label for="orgEmail" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-envelope text-gray-400 mr-1"></i>
+                                Organization Email *
+                            </label>
+                            <input 
+                                type="email" 
+                                id="orgEmail" 
+                                name="orgEmail" 
+                                required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                                placeholder="info@yourgym.com"
+                            >
+                            <p class="text-xs text-gray-500 mt-1">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Admin credentials will be sent to this email
+                            </p>
+                        </div>
+                        <div>
+                            <label for="orgPhone" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-phone text-gray-400 mr-1"></i>
+                                Phone Number
+                            </label>
+                            <input 
+                                type="tel" 
+                                id="orgPhone" 
+                                name="orgPhone"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                                placeholder="+1 (555) 123-4567"
+                            >
+                        </div>
+                        <div>
+                            <label for="orgWebsite" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-globe text-gray-400 mr-1"></i>
+                                Website
+                            </label>
+                            <input 
+                                type="url" 
+                                id="orgWebsite" 
+                                name="orgWebsite"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                                placeholder="https://yourgym.com"
+                            >
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="orgAddress" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt text-gray-400 mr-1"></i>
+                                Address
+                            </label>
+                            <textarea 
+                                id="orgAddress" 
+                                name="orgAddress"
+                                rows="3"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                                placeholder="Full address of your gym"
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Box -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-lg font-medium text-blue-900 mb-2">What happens next?</h4>
+                            <ul class="text-sm text-blue-800 space-y-1">
+                                <li class="flex items-start">
+                                    <i class="fas fa-check-circle text-blue-600 mr-2 mt-0.5 text-xs"></i>
+                                    We'll send an OTP to your organization email for verification
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check-circle text-blue-600 mr-2 mt-0.5 text-xs"></i>
+                                    After verification, your admin account will be created automatically
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check-circle text-blue-600 mr-2 mt-0.5 text-xs"></i>
+                                    Login credentials will be sent to your organization email
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-check-circle text-blue-600 mr-2 mt-0.5 text-xs"></i>
+                                    You can start managing your gym immediately
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+                    <a href="/login" class="text-blue-600 hover:text-blue-700 font-medium transition duration-200">
+                        <i class="fas fa-arrow-left mr-1"></i>
+                        Back to Login
+                    </a>
+                    <button 
+                        type="submit" 
+                        class="bg-gradient-to-r from-green-600 to-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:from-green-700 hover:to-blue-700 transition duration-200 transform hover:scale-105 shadow-lg"
+                    >
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Send Verification Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

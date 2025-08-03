@@ -1,0 +1,93 @@
+<div class="flex items-center justify-center min-h-screen px-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="mx-auto h-16 w-16 bg-gradient-to-r from-green-600 to-blue-600 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-shield-alt text-white text-2xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900">Verify Your Email</h2>
+            <p class="text-gray-600 mt-2">Enter the 6-digit code sent to</p>
+            <p class="text-blue-600 font-medium"><%= email %></p>
+        </div>
+
+        <!-- Error Message -->
+        <% if (error) { %>
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <div class="flex">
+                    <i class="fas fa-exclamation-circle text-red-400"></i>
+                    <p class="ml-3 text-sm text-red-700"><%= error %></p>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- OTP Form -->
+        <form method="POST" action="/verify-otp" class="space-y-6">
+            <input type="hidden" name="email" value="<%= email %>">
+            
+            <div>
+                <label for="otp" class="block text-sm font-medium text-gray-700 mb-2 text-center">
+                    Verification Code
+                </label>
+                <div class="flex justify-center">
+                    <input 
+                        type="text" 
+                        id="otp" 
+                        name="otp" 
+                        required
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        class="w-32 text-center text-2xl font-bold tracking-widest border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent py-3"
+                        placeholder="000000"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"
+                    >
+                </div>
+                <p class="text-xs text-gray-500 text-center mt-2">
+                    <i class="fas fa-clock mr-1"></i>
+                    Code expires in 10 minutes
+                </p>
+            </div>
+
+            <button 
+                type="submit" 
+                class="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-green-700 hover:to-blue-700 transition duration-200 transform hover:scale-105"
+            >
+                <i class="fas fa-check-circle mr-2"></i>
+                Verify & Complete Registration
+            </button>
+        </form>
+
+        <!-- Resend Link -->
+        <div class="mt-6 text-center">
+            <p class="text-gray-600 text-sm">
+                Didn't receive the code?
+            </p>
+            <a href="/register" class="text-blue-600 hover:text-blue-700 font-medium text-sm">
+                <i class="fas fa-redo mr-1"></i>
+                Try registering again
+            </a>
+        </div>
+
+        <!-- Back Link -->
+        <div class="mt-4 text-center">
+            <a href="/register" class="text-gray-500 hover:text-gray-700 text-sm">
+                <i class="fas fa-arrow-left mr-1"></i>
+                Back to Registration
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-focus on OTP input
+    document.getElementById('otp').focus();
+    
+    // Auto-submit when 6 digits are entered
+    document.getElementById('otp').addEventListener('input', function(e) {
+        if (e.target.value.length === 6) {
+            // Small delay to show the complete code before submitting
+            setTimeout(() => {
+                e.target.closest('form').submit();
+            }, 500);
+        }
+    });
+</script>

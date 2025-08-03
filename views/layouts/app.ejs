@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Dashboard - Gym Management' %></title>
+    <link href="/css/output.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="h-8 w-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-dumbbell text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <h1 class="text-xl font-semibold text-gray-900">
+                            <% if (typeof user !== 'undefined' && user && user.organization && user.organization.name) { %>
+                                <%= user.organization.name %>
+                            <% } else { %>
+                                Gym Management
+                            <% } %>
+                        </h1>
+                    </div>
+                </div>
+                                
+                <div class="flex items-center space-x-4">
+                    <% if (typeof user !== 'undefined' && user && user.firstName && user.lastName) { %>
+                        <div class="text-sm text-gray-600">
+                            Welcome, <span class="font-medium"><%= user.firstName %> <%= user.lastName %></span>
+                        </div>
+                        <form method="POST" action="/logout" class="inline">
+                            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition duration-200">
+                                <i class="fas fa-sign-out-alt mr-1"></i>
+                                Logout
+                            </button>
+                        </form>
+                    <% } else { %>
+                        <a href="/login" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition duration-200">
+                            <i class="fas fa-sign-in-alt mr-1"></i>
+                            Login
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex min-h-screen bg-gray-100">
+        <%- include('_sidebar.ejs') %>
+        <!-- Main Content -->
+        <main class="flex-1 max-w-full mx-auto py-6 sm:px-6 lg:px-8">
+            <%- body %>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-full mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div class="text-sm text-gray-500">
+                    <% if (typeof user !== 'undefined' && user && user.organization && user.organization.name) { %>
+                        © 2024 <%= user.organization.name %>. All rights reserved.
+                    <% } else { %>
+                        © 2024 Gym Management System. All rights reserved.
+                    <% } %>
+                </div>
+                <% if (typeof user !== 'undefined' && user && user.lastLogin) { %>
+                    <div class="text-sm text-gray-500">
+                        Last login: <%= new Date(user.lastLogin).toLocaleString() %>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </footer>
+    <%- script %>
+</body>
+</html>

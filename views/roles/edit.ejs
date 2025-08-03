@@ -1,0 +1,667 @@
+<!-- Page Header -->
+<div class="flex items-center mb-8">
+    <a href="/roles/<%= role.id %>" class="text-blue-600 hover:text-blue-700 mr-4">
+        <i class="fas fa-arrow-left text-xl"></i>
+    </a>
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900 flex items-center">
+            Edit Role: <%= role.displayName %>
+            <% if (role.name === 'admin') { %>
+                <span class="ml-3 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                    <i class="fas fa-crown mr-1"></i>
+                    Admin Role
+                </span>
+            <% } %>
+        </h1>
+        <p class="text-gray-600 mt-1">Modify role details and permissions</p>
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+<div id="messageContainer" class="hidden mb-6">
+    <div id="successMessage" class="bg-green-50 border border-green-200 rounded-lg p-4 hidden">
+        <div class="flex">
+            <i class="fas fa-check-circle text-green-400"></i>
+            <p class="ml-3 text-sm text-green-700" id="successText"></p>
+        </div>
+    </div>
+    <div id="errorMessage" class="bg-red-50 border border-red-200 rounded-lg p-4 hidden">
+        <div class="flex">
+            <i class="fas fa-exclamation-circle text-red-400"></i>
+            <p class="ml-3 text-sm text-red-700" id="errorText"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Error Message from Server -->
+<% if (error) { %>
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <i class="fas fa-exclamation-circle text-red-400"></i>
+            <p class="ml-3 text-sm text-red-700"><%= error %></p>
+        </div>
+    </div>
+<% } %>
+
+<!-- Warning for Admin Role -->
+<% if (role.name === 'admin') { %>
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+            <div class="ml-3">
+                <h4 class="text-sm font-semibold text-yellow-800">Warning: Editing Admin Role</h4>
+                <p class="text-sm text-yellow-700 mt-1">
+                    You are editing an admin role. Be careful not to remove essential permissions that could lock you out of the system.
+                </p>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<!-- Form Card -->
+<div class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Role Information</h3>
+        <p class="text-sm text-gray-500 mt-1">Update the role details</p>
+    </div>
+    
+    <form id="editRoleForm" class="p-6 space-y-6">
+        <!-- Role Name -->
+        <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-tag text-gray-400 mr-1"></i>
+                Role Name *
+            </label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                required
+                value="<%= role.name %>"
+                <%= role.name === 'admin' ? 'readonly' : '' %>
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 <%= role.name === 'admin' ? 'bg-gray-100' : '' %>"
+                placeholder="e.g., manager, trainer, receptionist"
+            >
+            <% if (role.name === 'admin') { %>
+                <p class="text-xs text-yellow-600 mt-1">
+                    <i class="fas fa-lock mr-1"></i>
+                    Admin role name cannot be changed
+                </p>
+            <% } else { %>
+                <p class="text-xs text-gray-500 mt-1">
+                    Internal identifier (lowercase, no spaces)
+                </p>
+            <% } %>
+        </div>
+
+        <!-- Display Name -->
+        <div>
+            <label for="displayName" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-eye text-gray-400 mr-1"></i>
+                Display Name *
+            </label>
+            <input 
+                type="text" 
+                id="displayName" 
+                name="displayName" 
+                required
+                value="<%= role.displayName %>"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                placeholder="e.g., Gym Manager, Personal Trainer, Front Desk"
+            >
+            <p class="text-xs text-gray-500 mt-1">
+                How the role will be displayed in the interface
+            </p>
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-align-left text-gray-400 mr-1"></i>
+                Description
+            </label>
+            <textarea 
+                id="description" 
+                name="description" 
+                rows="4"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                placeholder="Describe the responsibilities and permissions of this role..."
+            ><%= role.description || '' %></textarea>
+            <p class="text-xs text-gray-500 mt-1">
+                Optional: Provide a detailed description of this role's responsibilities
+            </p>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-toggle-on text-gray-400 mr-1"></i>
+                Status
+            </label>
+            <div class="flex items-center">
+                <input 
+                    type="checkbox" 
+                    id="isActive" 
+                    name="isActive" 
+                    <%= role.isActive ? 'checked' : '' %>
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                >
+                <label for="isActive" class="ml-2 text-sm text-gray-700">
+                    Active (users can be assigned to this role)
+                </label>
+            </div>
+            <% if (role.name === 'admin') { %>
+                <p class="text-xs text-yellow-600 mt-1">
+                    <i class="fas fa-warning mr-1"></i>
+                    Deactivating the only admin role may lock you out of admin functions
+                </p>
+            <% } %>
+        </div>
+
+        <!-- Current Role Stats -->
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <h4 class="text-sm font-semibold text-gray-900 mb-3">
+                <i class="fas fa-chart-bar text-gray-600 mr-1"></i>
+                Current Role Statistics
+            </h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                    <div class="text-lg font-bold text-blue-600"><%= role.users ? role.users.length : 0 %></div>
+                    <div class="text-xs text-gray-500">Assigned Users</div>
+                </div>
+                <div>
+                    <div class="text-lg font-bold text-green-600">
+                        <%= new Date(role.createdAt).toLocaleDateString() %>
+                    </div>
+                    <div class="text-xs text-gray-500">Created Date</div>
+                </div>
+                <div>
+                    <div class="text-lg font-bold text-purple-600">
+                        <%= new Date(role.updatedAt).toLocaleDateString() %>
+                    </div>
+                    <div class="text-xs text-gray-500">Last Updated</div>
+                </div>
+                <div>
+                    <div class="text-lg font-bold <%= role.isActive ? 'text-green-600' : 'text-red-600' %>">
+                        <%= role.isActive ? 'Active' : 'Inactive' %>
+                    </div>
+                    <div class="text-xs text-gray-500">Current Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Permissions -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-4">
+                <i class="fas fa-key text-gray-400 mr-1"></i>
+                Menu Permissions
+            </label>
+            
+            <% if (allMenus && allMenus.length > 0) { %>
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                        <div class="grid grid-cols-5 gap-4">
+                            <div class="font-medium text-gray-700">Menu</div>
+                            <div class="text-center font-medium text-gray-700">View</div>
+                            <div class="text-center font-medium text-gray-700">Create</div>
+                            <div class="text-center font-medium text-gray-700">Edit</div>
+                            <div class="text-center font-medium text-gray-700">Delete</div>
+                        </div>
+                    </div>
+                    
+                    <div class="max-h-96 overflow-y-auto">
+                        <% allMenus.forEach(menu => { %>
+                            <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50">
+                                <div class="grid grid-cols-5 gap-4 items-center">
+                                    <div class="flex items-center">
+                                        <% if (menu.icon) { %>
+                                            <i class="<%= menu.icon %> text-gray-500 mr-2"></i>
+                                        <% } else { %>
+                                            <i class="fas fa-circle text-gray-300 mr-2 text-xs"></i>
+                                        <% } %>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">
+                                                <%= menu.displayName %>
+                                            </div>
+                                            <div class="text-xs text-gray-500">
+                                                <%= menu.name %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canView]"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canView"
+                                            <%= currentPermissions[menu.id] && currentPermissions[menu.id].canView ? 'checked' : '' %>
+                                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded permission-checkbox"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canCreate]"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canCreate"
+                                            <%= currentPermissions[menu.id] && currentPermissions[menu.id].canCreate ? 'checked' : '' %>
+                                            class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded permission-checkbox"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canEdit]"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canEdit"
+                                            <%= currentPermissions[menu.id] && currentPermissions[menu.id].canEdit ? 'checked' : '' %>
+                                            class="h-4 w-4 text-yellow-600 focus:ring-yellow-500 border-gray-300 rounded permission-checkbox"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canDelete]"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canDelete"
+                                            <%= currentPermissions[menu.id] && currentPermissions[menu.id].canDelete ? 'checked' : '' %>
+                                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded permission-checkbox"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+                
+                <!-- Bulk Actions -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleAllPermissions('canView')" class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full hover:bg-blue-200 transition duration-200">
+                        Toggle All View
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canCreate')" class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full hover:bg-green-200 transition duration-200">
+                        Toggle All Create
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canEdit')" class="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full hover:bg-yellow-200 transition duration-200">
+                        Toggle All Edit
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canDelete')" class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-full hover:bg-red-200 transition duration-200">
+                        Toggle All Delete
+                    </button>
+                    <button type="button" onclick="selectAllPermissions()" class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200 transition duration-200">
+                        Select All
+                    </button>
+                    <button type="button" onclick="clearAllPermissions()" class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200 transition duration-200">
+                        Clear All
+                    </button>
+                </div>
+            <% } else { %>
+                <div class="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <i class="fas fa-exclamation-triangle text-gray-400 text-3xl mb-2"></i>
+                    <p class="text-gray-500">No menus available for permission assignment.</p>
+                    <p class="text-sm text-gray-400 mt-1">Please create menus first to assign permissions.</p>
+                </div>
+            <% } %>
+            
+            <p class="text-xs text-gray-500 mt-2">
+                <i class="fas fa-info-circle mr-1"></i>
+                Select the permissions this role should have for each menu item
+            </p>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+            <div class="space-x-3">
+                <a href="/roles/<%= role.id %>" class="text-gray-600 hover:text-gray-800 font-medium transition duration-200">
+                    <i class="fas fa-times mr-1"></i>
+                    Cancel
+                </a>
+                <a href="/roles" class="text-blue-600 hover:text-blue-800 font-medium transition duration-200">
+                    <i class="fas fa-list mr-1"></i>
+                    Back to Roles
+                </a>
+            </div>
+            <div class="space-x-3">
+                <button 
+                    type="button" 
+                    onclick="resetForm()"
+                    class="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-200 transition duration-200"
+                >
+                    <i class="fas fa-undo mr-2"></i>
+                    Reset Changes
+                </button>
+    <button 
+        type="submit" 
+        id="updateButton"
+        class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition duration-200"
+    >
+        <i class="fas fa-save mr-2"></i>
+        Update Role
+    </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Actions Card -->
+<div class="bg-white shadow-lg rounded-lg overflow-hidden mt-8">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Additional Actions</h3>
+    </div>
+    <div class="p-6">
+        <div class="flex flex-wrap gap-4">
+            <a href="/roles/<%= role.id %>" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition duration-200">
+                <i class="fas fa-eye mr-2"></i>
+                View Role Details
+            </a>
+            <a href="/users?role=<%= role.id %>" class="inline-flex items-center px-4 py-2 border border-blue-300 rounded-lg text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition duration-200">
+                <i class="fas fa-users mr-2"></i>
+                View Users with this Role
+            </a>
+            <% if (role.name !== 'admin') { %>
+                <button onclick="deleteRole('<%= role.id %>', '<%= role.displayName %>')" class="inline-flex items-center px-4 py-2 border border-red-300 rounded-lg text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 transition duration-200">
+                    <i class="fas fa-trash mr-2"></i>
+                    Delete Role
+                </button>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mt-4">Delete Role</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500">
+                    Are you sure you want to delete the role "<span id="deleteRoleName" class="font-semibold"></span>"? This action cannot be undone.
+                </p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button id="confirmDelete" class="px-4 py-2 bg-red-600 text-white text-base font-medium rounded-md w-24 mr-2 hover:bg-red-700 transition duration-200">
+                    Delete
+                </button>
+                <button id="cancelDelete" class="px-4 py-2 bg-gray-300 text-gray-800 text-base font-medium rounded-md w-24 hover:bg-gray-400 transition duration-200">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    const roleId = '<%= role.id %>';
+    const isAdminRole = '<%= role.name %>' === 'admin';
+    
+    // Store original values
+    const originalValues = {
+        name: '<%= role.name %>',
+        displayName: '<%= role.displayName %>',
+        description: <%- JSON.stringify(role.description || '') %>,
+        isActive: '<%= role.isActive %>'
+    };
+
+    // Show message function
+    function showMessage(type, text) {
+        const container = document.getElementById('messageContainer');
+        const successMsg = document.getElementById('successMessage');
+        const errorMsg = document.getElementById('errorMessage');
+        
+        // Hide both messages first
+        successMsg.classList.add('hidden');
+        errorMsg.classList.add('hidden');
+        
+        if (type === 'success') {
+            document.getElementById('successText').textContent = text;
+            successMsg.classList.remove('hidden');
+        } else {
+            document.getElementById('errorText').textContent = text;
+            errorMsg.classList.remove('hidden');
+        }
+        
+        container.classList.remove('hidden');
+        
+        // Auto hide after 5 seconds
+        setTimeout(() => {
+            container.classList.add('hidden');
+        }, 5000);
+    }
+
+    // Update role function (main AJAX submission)
+    async function updateRole() {
+        const updateButton = document.getElementById('updateButton');
+        const originalButtonText = updateButton.innerHTML;
+        
+        // Validate form
+        const name = document.getElementById('name').value.trim();
+        const displayName = document.getElementById('displayName').value.trim();
+        
+        if (!name || !displayName) {
+            showMessage('error', 'Please fill in all required fields (Role Name and Display Name).');
+            return;
+        }
+        
+        // Validate role name format (only if not admin)
+        if (!isAdminRole) {
+            const roleNamePattern = /^[a-z0-9_]+$/;
+            if (!roleNamePattern.test(name)) {
+                showMessage('error', 'Role name can only contain lowercase letters, numbers, and underscores.');
+                return;
+            }
+        }
+        
+        // Admin role deactivation warning
+        if (isAdminRole) {
+            const isActive = document.getElementById('isActive').checked;
+            if (!isActive && !confirm('You are deactivating an admin role. This may affect system access. Are you sure you want to continue?')) {
+                return;
+            }
+        }
+        
+        // Show loading state
+        updateButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Updating...';
+        updateButton.disabled = true;
+        
+        try {
+            // Collect all form data
+            const formData = {
+                name: name,
+                displayName: displayName,
+                description: document.getElementById('description').value.trim(),
+                isActive: document.getElementById('isActive').checked,
+                permissions: {}
+            };
+            
+            // Collect permission data
+            const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+            permissionCheckboxes.forEach(checkbox => {
+                const menuId = checkbox.dataset.menu;
+                const permission = checkbox.dataset.permission;
+                
+                if (!formData.permissions[menuId]) {
+                    formData.permissions[menuId] = {};
+                }
+                
+                formData.permissions[menuId][permission] = checkbox.checked;
+            });
+            
+            console.log('Sending update data:', formData);
+            
+            // Send AJAX request
+            const response = await fetch(`/roles/${roleId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok && result.success) {
+                showMessage('success', 'Role updated successfully!');
+                // Optionally redirect after success
+                setTimeout(() => {
+                    window.location.href = `/roles/${roleId}`;
+                }, 2000);
+            } else {
+                showMessage('error', result.message || 'Failed to update role. Please try again.');
+            }
+            
+        } catch (error) {
+            console.error('Error updating role:', error);
+            showMessage('error', 'Network error. Please check your connection and try again.');
+        } finally {
+            // Restore button state
+            updateButton.innerHTML = originalButtonText;
+            updateButton.disabled = false;
+        }
+    }
+
+    // Permission management functions
+    function toggleAllPermissions(permission) {
+        const checkboxes = document.querySelectorAll(`[data-permission="${permission}"]`);
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = !allChecked;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    function selectAllPermissions() {
+        const checkboxes = document.querySelectorAll('.permission-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    function clearAllPermissions() {
+        const checkboxes = document.querySelectorAll('.permission-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    // Smart permission logic
+    function setupSmartPermissionLogic() {
+        const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+        
+        permissionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const menuId = this.dataset.menu;
+                const permission = this.dataset.permission;
+                
+                // If any permission other than view is checked, auto-check view
+                if (this.checked && permission !== 'canView') {
+                    const viewCheckbox = document.querySelector(`[data-menu="${menuId}"][data-permission="canView"]`);
+                    if (viewCheckbox && !viewCheckbox.checked) {
+                        viewCheckbox.checked = true;
+                    }
+                }
+                
+                // If view is unchecked, uncheck all other permissions for this menu
+                if (!this.checked && permission === 'canView') {
+                    const otherPermissions = document.querySelectorAll(`[data-menu="${menuId}"]:not([data-permission="canView"])`);
+                    otherPermissions.forEach(perm => {
+                        perm.checked = false;
+                    });
+                }
+            });
+        });
+    }
+
+    // Auto-generate role name from display name
+    function setupAutoGeneration() {
+        if (isAdminRole) return;
+
+        const displayNameField = document.getElementById('displayName');
+        const nameField = document.getElementById('name');
+        
+        if (!displayNameField || !nameField) return;
+
+        displayNameField.addEventListener('input', function(e) {
+            const displayName = e.target.value;
+            const roleName = displayName
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, '')
+                .replace(/\s+/g, '_')
+                .trim();
+            
+            if (!nameField.dataset.manuallyEdited) {
+                nameField.value = roleName;
+            }
+        });
+
+        nameField.addEventListener('input', function() {
+            this.dataset.manuallyEdited = 'true';
+        });
+    }
+
+    // Reset form function
+    function resetForm() {
+        if (confirm('Are you sure you want to reset all changes? This will restore the original values.')) {
+            document.getElementById('name').value = originalValues.name;
+            document.getElementById('displayName').value = originalValues.displayName;
+            document.getElementById('description').value = originalValues.description;
+            document.getElementById('isActive').checked = originalValues.isActive;
+            
+            if (!isAdminRole) {
+                document.getElementById('name').dataset.manuallyEdited = '';
+            }
+            
+            // Reset all permissions to original state
+            // You might want to store and restore original permission states
+            clearAllPermissions();
+        }
+    }
+
+    // Delete role functionality
+    let roleToDelete = null;
+
+    function deleteRole(roleId, roleName) {
+        roleToDelete = roleId;
+        document.getElementById('deleteRoleName').textContent = roleName;
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    // Initialize everything when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        setupSmartPermissionLogic();
+        setupAutoGeneration();
+        
+        // Setup delete modal handlers
+        document.getElementById('cancelDelete').addEventListener('click', function() {
+            document.getElementById('deleteModal').classList.add('hidden');
+            roleToDelete = null;
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target.id === 'deleteModal') {
+                document.getElementById('deleteModal').classList.add('hidden');
+                roleToDelete = null;
+            }
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('editRoleForm');
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            updateRole();
+        });
+    });
+</script>

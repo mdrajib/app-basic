@@ -1,0 +1,648 @@
+<!-- Page Header -->
+<div class="flex items-center mb-8">
+    <a href="/roles" class="text-blue-600 hover:text-blue-700 mr-4">
+        <i class="fas fa-arrow-left text-xl"></i>
+    </a>
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Add New Role</h1>
+        <p class="text-gray-600 mt-1">Create a new role for your organization</p>
+    </div>
+</div>
+
+<!-- Error Message -->
+<% if (error) { %>
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <i class="fas fa-exclamation-circle text-red-400"></i>
+            <p class="ml-3 text-sm text-red-700"><%= error %></p>
+        </div>
+    </div>
+<% } %>
+
+<!-- Form Card -->
+<div class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">Role Information</h3>
+        <p class="text-sm text-gray-500 mt-1">Fill in the details for the new role</p>
+    </div>
+    
+    <form method="POST" action="/roles" class="p-6 space-y-6">
+        <!-- Role Name -->
+        <div>
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-tag text-gray-400 mr-1"></i>
+                Role Name *
+            </label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                required
+                value="<%= formData.name || '' %>"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                placeholder="e.g., manager, trainer, receptionist"
+            >
+            <p class="text-xs text-gray-500 mt-1">
+                This will be the internal identifier (lowercase, no spaces)
+            </p>
+        </div>
+
+        <!-- Display Name -->
+        <div>
+            <label for="displayName" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-eye text-gray-400 mr-1"></i>
+                Display Name *
+            </label>
+            <input 
+                type="text" 
+                id="displayName" 
+                name="displayName" 
+                required
+                value="<%= formData.displayName || '' %>"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                placeholder="e.g., Gym Manager, Personal Trainer, Front Desk"
+            >
+            <p class="text-xs text-gray-500 mt-1">
+                This is how the role will be displayed in the interface
+            </p>
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-align-left text-gray-400 mr-1"></i>
+                Description
+            </label>
+            <textarea 
+                id="description" 
+                name="description" 
+                rows="4"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+                placeholder="Describe the responsibilities and permissions of this role..."
+            ><%= formData.description || '' %></textarea>
+            <p class="text-xs text-gray-500 mt-1">
+                Optional: Provide a detailed description of this role's responsibilities
+            </p>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                <i class="fas fa-toggle-on text-gray-400 mr-1"></i>
+                Status
+            </label>
+            <div class="flex items-center">
+                <input 
+                    type="checkbox" 
+                    id="isActive" 
+                    name="isActive" 
+                    <%= (formData.isActive === undefined || formData.isActive) ? 'checked' : '' %>
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                >
+                <label for="isActive" class="ml-2 text-sm text-gray-700">
+                    Active (users can be assigned to this role)
+                </label>
+            </div>
+        </div>
+
+        <!-- Role Guidelines -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 class="text-sm font-semibold text-blue-900 mb-2">
+                <i class="fas fa-info-circle text-blue-600 mr-1"></i>
+                Role Guidelines
+            </h4>
+            <ul class="text-xs text-blue-800 space-y-1">
+                <li>• Role names should be descriptive and professional</li>
+                <li>• Use lowercase letters and underscores for role names (e.g., gym_manager)</li>
+                <li>• Display names can contain spaces and proper capitalization</li>
+                <li>• Consider the permissions and access levels this role will need</li>
+                <li>• You can modify role permissions later in the system</li>
+            </ul>
+        </div>
+
+        <!-- Menu Permissions -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-4">
+                <i class="fas fa-key text-gray-400 mr-1"></i>
+                Menu Permissions
+                <span id="permissionCount" class="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">0</span>
+            </label>
+            
+            <% if (menus && menus.length > 0) { %>
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <div class="bg-gray-50 px-4 py-3 border-b border-gray-200">
+                        <div class="grid grid-cols-5 gap-4">
+                            <div class="font-medium text-gray-700">Menu</div>
+                            <div class="text-center font-medium text-gray-700">View</div>
+                            <div class="text-center font-medium text-gray-700">Create</div>
+                            <div class="text-center font-medium text-gray-700">Edit</div>
+                            <div class="text-center font-medium text-gray-700">Delete</div>
+                        </div>
+                    </div>
+                    
+                    <div class="max-h-96 overflow-y-auto">
+                        <% menus.forEach((menu, index) => { %>
+                            <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-menu-id="<%= menu.id %>">
+                                <div class="grid grid-cols-5 gap-4 items-center">
+                                    <div class="flex items-center">
+                                        <% if (menu.icon) { %>
+                                            <i class="<%= menu.icon %> text-gray-500 mr-2"></i>
+                                        <% } else { %>
+                                            <i class="fas fa-circle text-gray-300 mr-2 text-xs"></i>
+                                        <% } %>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">
+                                                <%= menu.displayName %>
+                                            </div>
+                                            <div class="text-xs text-gray-500">
+                                                <%= menu.name %> (ID: <%= menu.id %>)
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canView]"
+                                            id="perm_<%= menu.id %>_canView"
+                                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded permission-checkbox"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canView"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canCreate]"
+                                            id="perm_<%= menu.id %>_canCreate"
+                                            class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded permission-checkbox"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canCreate"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canEdit]"
+                                            id="perm_<%= menu.id %>_canEdit"
+                                            class="h-4 w-4 text-yellow-600 focus:ring-yellow-500 border-gray-300 rounded permission-checkbox"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canEdit"
+                                        >
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="permissions[<%= menu.id %>][canDelete]"
+                                            id="perm_<%= menu.id %>_canDelete"
+                                            class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded permission-checkbox"
+                                            data-menu="<%= menu.id %>"
+                                            data-permission="canDelete"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+                
+                <!-- Bulk Actions -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleAllPermissions('canView')" class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full hover:bg-blue-200 transition duration-200">
+                        Toggle All View
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canCreate')" class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full hover:bg-green-200 transition duration-200">
+                        Toggle All Create
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canEdit')" class="text-xs bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full hover:bg-yellow-200 transition duration-200">
+                        Toggle All Edit
+                    </button>
+                    <button type="button" onclick="toggleAllPermissions('canDelete')" class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-full hover:bg-red-200 transition duration-200">
+                        Toggle All Delete
+                    </button>
+                    <button type="button" onclick="selectAllPermissions()" class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200 transition duration-200">
+                        Select All
+                    </button>
+                    <button type="button" onclick="clearAllPermissions()" class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200 transition duration-200">
+                        Clear All
+                    </button>
+                </div>
+            <% } else { %>
+                <div class="text-center py-8 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                    <i class="fas fa-exclamation-triangle text-gray-400 text-3xl mb-2"></i>
+                    <p class="text-gray-500">No menus available for permission assignment.</p>
+                    <p class="text-sm text-gray-400 mt-1">Please create menus first to assign permissions.</p>
+                </div>
+            <% } %>
+            
+            <p class="text-xs text-gray-500 mt-2">
+                <i class="fas fa-info-circle mr-1"></i>
+                Select the permissions this role should have for each menu item
+            </p>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+            <a href="/roles" class="text-gray-600 hover:text-gray-800 font-medium transition duration-200">
+                <i class="fas fa-times mr-1"></i>
+                Cancel
+            </a>
+                    <div class="space-x-3">
+                        <!-- Debug Toggle -->
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="useJavaScript" checked class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <span class="ml-2 text-sm text-gray-600">Use JavaScript submission</span>
+                        </label>
+                    </div>
+                    <div class="space-x-3">
+                <button 
+                    type="button" 
+                    onclick="resetForm()"
+                    class="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-200 transition duration-200"
+                >
+                    <i class="fas fa-redo mr-2"></i>
+                    Reset
+                </button>
+                <button 
+                    type="submit" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition duration-200"
+                >
+                    <i class="fas fa-save mr-2"></i>
+                    Create Role
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Global permission management functions (must be global for onclick attributes)
+    function toggleAllPermissions(permission) {
+        const checkboxes = document.querySelectorAll(`input[name*="[${permission}]"]`);
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = !allChecked;
+            // Trigger change event for smart logic
+            checkbox.dispatchEvent(new Event('change'));
+        });
+        
+        updatePermissionCount();
+    }
+
+    function selectAllPermissions() {
+        const checkboxes = document.querySelectorAll('input[name*="permissions["]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+            // Trigger change event for smart logic
+            checkbox.dispatchEvent(new Event('change'));
+        });
+        updatePermissionCount();
+    }
+
+    function clearAllPermissions() {
+        const checkboxes = document.querySelectorAll('input[name*="permissions["]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+            // Trigger change event for smart logic
+            checkbox.dispatchEvent(new Event('change'));
+        });
+        updatePermissionCount();
+    }
+
+    function updatePermissionCount() {
+        const checkedPermissions = document.querySelectorAll('input[name*="permissions["]:checked');
+        const countElement = document.getElementById('permissionCount');
+        if (countElement) {
+            countElement.textContent = checkedPermissions.length;
+        }
+    }
+
+    function resetForm() {
+        if (confirm('Are you sure you want to reset the form? All entered data will be lost.')) {
+            // Reset form fields
+            const form = document.querySelector('form');
+            if (form) {
+                form.reset();
+            }
+            
+            const nameField = document.getElementById('name');
+            const activeField = document.getElementById('isActive');
+            
+            if (nameField) {
+                nameField.dataset.manuallyEdited = '';
+            }
+            
+            if (activeField) {
+                activeField.checked = true;
+            }
+            
+            // Clear all permissions
+            setTimeout(() => {
+                clearAllPermissions();
+            }, 100); // Small delay to ensure form reset is complete
+        }
+    }
+
+    // Auto-generate role name from display name
+    function setupRoleNameGeneration() {
+        const displayNameField = document.getElementById('displayName');
+        const nameField = document.getElementById('name');
+        
+        if (displayNameField && nameField) {
+            displayNameField.addEventListener('input', function(e) {
+                const displayName = e.target.value;
+                const roleName = displayName
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s]/g, '') // Remove special characters
+                    .replace(/\s+/g, '_') // Replace spaces with underscores
+                    .trim();
+                
+                // Only update if the name field is empty or hasn't been manually edited
+                if (!nameField.dataset.manuallyEdited) {
+                    nameField.value = roleName;
+                }
+            });
+
+            // Mark name field as manually edited when user types in it
+            nameField.addEventListener('input', function() {
+                this.dataset.manuallyEdited = 'true';
+            });
+        }
+    }
+
+    // Smart permission logic
+    function setupSmartPermissionLogic() {
+        const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+        
+        permissionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const menuId = this.dataset.menu;
+                const permission = this.dataset.permission;
+                
+                // If any permission other than view is checked, auto-check view
+                if (this.checked && permission !== 'canView') {
+                    const viewCheckbox = document.querySelector(`input[data-menu="${menuId}"][data-permission="canView"]`);
+                    if (viewCheckbox && !viewCheckbox.checked) {
+                        viewCheckbox.checked = true;
+                    }
+                }
+                
+                // If view is unchecked, uncheck all other permissions for this menu
+                if (!this.checked && permission === 'canView') {
+                    const otherPermissions = document.querySelectorAll(`input[data-menu="${menuId}"]:not([data-permission="canView"])`);
+                    otherPermissions.forEach(perm => {
+                        perm.checked = false;
+                    });
+                }
+                
+                updatePermissionCount();
+            });
+        });
+    }
+
+    // Form validation and submission (this function is no longer needed since we moved it to DOMContentLoaded)
+    // function setupFormValidation() {
+    //     // This function is now empty since form validation is handled in DOMContentLoaded
+    //     console.log('setupFormValidation called (now handled in DOMContentLoaded)');
+    // }
+
+    // Submit role data via fetch
+    async function submitRoleData(roleData) {
+        const submitButton = document.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+        
+        try {
+            // Show loading state
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating Role...';
+            submitButton.disabled = true;
+
+            //console.log('📡 Making fetch request to /roles');
+
+            const response = await fetch('/roles', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(roleData)
+            });
+
+            // console.log('📨 Response status:', response.status);
+            // console.log('📨 Response headers:', Object.fromEntries(response.headers.entries()));
+
+            if (response.ok) {
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                //console.log('📄 Content type:', contentType);
+                
+                if (contentType && contentType.includes('application/json')) {
+                    const result = await response.json();
+                    //console.log('✅ JSON response:', result);
+                    
+                    if (result.success) {
+                        //console.log('🎉 Role created successfully, redirecting...');
+                        window.location.href = result.redirectUrl || '/roles?success=Role created successfully';
+                    } else {
+                        throw new Error(result.message || 'Failed to create role');
+                    }
+                } else {
+                    // Handle redirect response (likely a 302)
+                    //console.log('🔄 Handling redirect response');
+                    window.location.href = '/roles?success=Role created successfully';
+                }
+            } else {
+                //console.error('❌ Response not ok:', response.status, response.statusText);
+                
+                // Try to get error message from response
+                let errorMessage = 'Failed to create role';
+                try {
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        const errorData = await response.json();
+                        errorMessage = errorData.message || errorMessage;
+                    } else {
+                        const textResponse = await response.text();
+                        //console.log('📄 Error response text:', textResponse.substring(0, 200));
+                        errorMessage = 'Server error occurred';
+                    }
+                } catch (parseError) {
+                    console.error('Failed to parse error response:', parseError);
+                }
+                
+                throw new Error(errorMessage);
+            }
+        } catch (error) {
+            console.error('❌ Error creating role:', error);
+            // alert('Failed to create role: ' + error.message);
+        } finally {
+            // Restore button state
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+        }
+    }
+
+    // Initialize everything when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        //console.log('Initializing role form...');
+        
+        // Debug: Check ALL forms on the page
+        const allForms = document.querySelectorAll('form');
+        
+        
+        // Add event listeners to ALL forms to see which one is submitting
+        allForms.forEach((form, index) => {
+            console.log(`Form ${index}:`, {
+                action: form.action,
+                method: form.method,
+                id: form.id,
+                class: form.className,
+                innerHTML: form.innerHTML.substring(0, 200)
+            });
+            
+            form.addEventListener('submit', function(e) {
+                
+                e.preventDefault();
+                //console.log(`🚀 Form ${index} submission intercepted`);
+                
+                // If this is our main role form (the one with role creation fields)
+                if (form.querySelector('input[name="name"]') || form.querySelector('input[name="displayName"]')) {
+                
+                    handleRoleFormSubmission(e, form);
+                } 
+            });
+        });
+        
+        // Also add click listeners to ALL submit buttons
+        const allSubmitButtons = document.querySelectorAll('button[type="submit"], input[type="submit"]');
+        //console.log('Found submit buttons:', allSubmitButtons.length);
+        
+        allSubmitButtons.forEach((button, index) => {
+            button.addEventListener('click', function(e) {
+                //alert(`Submit button ${index} clicked!`);
+                //console.log(`Submit button ${index} clicked:`, button);
+                
+                // Find the form this button belongs to
+                const parentForm = button.closest('form');
+                if (parentForm) {
+                    //console.log('Button belongs to form:', parentForm.action);
+                }
+            });
+        });
+        
+        //alert('All event listeners added to all forms and buttons!');
+        
+        // Setup all functionality
+        setupRoleNameGeneration();
+        setupSmartPermissionLogic();
+        
+        // Setup permission counting
+        const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+        permissionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updatePermissionCount);
+        });
+        
+        // Initial count
+        updatePermissionCount();
+        
+        //console.log('Role form initialized successfully');
+        //console.log('Found', permissionCheckboxes.length, 'permission checkboxes');
+    });
+
+    // Handle role form submission
+    function handleRoleFormSubmission(e, form) {
+        //console.log('🚀 Handling role form submission');
+        
+                
+        
+        const name = document.getElementById('name')?.value.trim();
+        const displayName = document.getElementById('displayName')?.value.trim();
+        const description = document.getElementById('description')?.value.trim();
+        const isActive = document.getElementById('isActive')?.checked;
+
+        
+
+        if (!name || !displayName) {
+            alert('Please fill in all required fields (Role Name and Display Name).');
+            return;
+        }
+
+        // Validate role name format
+        const roleNamePattern = /^[a-z0-9_]+$/;
+        if (!roleNamePattern.test(name)) {
+            alert('Role name can only contain lowercase letters, numbers, and underscores.');
+            return;
+        }
+
+        // Collect permissions data
+        const permissions = {};
+        const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+        
+        
+        
+        permissionCheckboxes.forEach(checkbox => {
+            const menuId = checkbox.dataset.menu;
+            const permission = checkbox.dataset.permission;
+            
+            if (!permissions[menuId]) {
+                permissions[menuId] = {
+                    canView: false,
+                    canCreate: false,
+                    canEdit: false,
+                    canDelete: false
+                };
+            }
+            
+            permissions[menuId][permission] = checkbox.checked;
+        });
+
+        
+
+        // Check if at least one permission is selected
+        const hasAnyPermissions = Object.values(permissions).some(perms => 
+            perms.canView || perms.canCreate || perms.canEdit || perms.canDelete
+        );
+
+        
+
+        if (!hasAnyPermissions) {
+            const confirmProceed = confirm('No permissions have been selected for this role. Users with this role will have limited access. Do you want to continue?');
+            if (!confirmProceed) {
+                return;
+            }
+        }
+
+        // Prepare the data object
+        const roleData = {
+            name,
+            displayName,
+            description,
+            isActive,
+            permissions
+        };
+
+        
+
+        // Submit via JavaScript
+        submitRoleData(roleData);
+    }
+
+    // Debug function to test if buttons work
+    function testButtons() {
+        
+        const allCheckboxes = document.querySelectorAll('input[name*="permissions["]');
+        
+        
+        const viewCheckboxes = document.querySelectorAll('input[name*="[canView]"]');
+        
+        
+        return {
+            total: allCheckboxes.length,
+            view: viewCheckboxes.length
+        };
+    }
+</script>
